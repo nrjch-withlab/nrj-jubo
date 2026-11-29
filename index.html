@@ -210,6 +210,10 @@ body {
 .b-day { background:rgba(26,53,102,0.06); border-radius:8px; padding:8px; text-align:center; }
 .b-d { font-size:calc(10px * var(--fs,1)); color:var(--tg); margin-bottom:3px; }
 .b-v { font-size:calc(11px * var(--fs,1)); font-weight:700; color:var(--navy); line-height:1.4; }
+a.b-day { display:block; text-decoration:none; color:inherit; }
+a.b-day:active { opacity:0.65; }
+.b-hint { font-size:calc(10px * var(--fs,1)); color:var(--tg); text-align:center; padding:0 14px 12px; }
+.s-ref a { color:inherit; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; }
 
 /* ── SCHEDULE ── */
 .sch-item { padding:9px 14px; border-bottom:0.5px solid var(--bdr); display:flex; gap:10px; align-items:flex-start; }
@@ -553,6 +557,7 @@ body {
     <div class="card">
       <div class="card-head"><div class="card-title">금주의 성경보기</div></div>
       <div class="bible-grid" id="bible-grid"></div>
+      <div class="b-hint">요일을 누르면 개역개정 본문(대한성서공회)으로 연결됩니다</div>
     </div>
 
     <!-- 생활 예고 -->
@@ -592,6 +597,47 @@ function sw2(btn, id) {
   document.querySelectorAll('.tab-btn').forEach((b,i) => {
     b.classList.toggle('on', ['s1','s2','s3','s4','s5'][i]===id);
   });
+}
+
+// ══════════════════════════════════════════════
+//  성경 본문 연결 (대한성서공회 개역개정)
+//  "레 23-24", "룻기 1장 15~18절" 같은 글에서 책·장을 읽어
+//  해당 장을 보여주는 공식 페이지 주소를 만듭니다. 본문은 앱에 담지 않습니다.
+// ══════════════════════════════════════════════
+const BIBLE_BOOKS = {
+  창:'gen',창세기:'gen', 출:'exo',출애굽기:'exo', 레:'lev',레위기:'lev', 민:'num',민수기:'num', 신:'deu',신명기:'deu',
+  수:'jos',여호수아:'jos', 삿:'jdg',사사기:'jdg', 룻:'rut',룻기:'rut',
+  삼상:'1sa',사무엘상:'1sa', 삼하:'2sa',사무엘하:'2sa', 왕상:'1ki',열왕기상:'1ki', 왕하:'2ki',열왕기하:'2ki',
+  대상:'1ch',역대상:'1ch', 대하:'2ch',역대하:'2ch', 스:'ezr',에스라:'ezr', 느:'neh',느헤미야:'neh', 에:'est',에스더:'est',
+  욥:'job',욥기:'job', 시:'psa',시편:'psa', 잠:'pro',잠언:'pro', 전:'ecc',전도서:'ecc', 아:'sng',아가:'sng',
+  사:'isa',이사야:'isa', 렘:'jer',예레미야:'jer', 애:'lam',예레미야애가:'lam', 겔:'ezk',에스겔:'ezk', 단:'dan',다니엘:'dan',
+  호:'hos',호세아:'hos', 욜:'jol',요엘:'jol', 암:'amo',아모스:'amo', 옵:'oba',오바댜:'oba', 욘:'jon',요나:'jon',
+  미:'mic',미가:'mic', 나:'nam',나훔:'nam', 합:'hab',하박국:'hab', 습:'zep',스바냐:'zep', 학:'hag',학개:'hag',
+  슥:'zec',스가랴:'zec', 말:'mal',말라기:'mal',
+  마:'mat',마태복음:'mat', 막:'mrk',마가복음:'mrk', 눅:'luk',누가복음:'luk', 요:'jhn',요한복음:'jhn', 행:'act',사도행전:'act',
+  롬:'rom',로마서:'rom', 고전:'1co',고린도전서:'1co', 고후:'2co',고린도후서:'2co', 갈:'gal',갈라디아서:'gal',
+  엡:'eph',에베소서:'eph', 빌:'php',빌립보서:'php', 골:'col',골로새서:'col',
+  살전:'1th',데살로니가전서:'1th', 살후:'2th',데살로니가후서:'2th', 딤전:'1ti',디모데전서:'1ti', 딤후:'2ti',디모데후서:'2ti',
+  딛:'tit',디도서:'tit', 몬:'phm',빌레몬서:'phm', 히:'heb',히브리서:'heb', 약:'jas',야고보서:'jas',
+  벧전:'1pe',베드로전서:'1pe', 벧후:'2pe',베드로후서:'2pe',
+  요일:'1jn',요한일서:'1jn',요한1서:'1jn', 요이:'2jn',요한이서:'2jn',요한2서:'2jn', 요삼:'3jn',요한삼서:'3jn',요한3서:'3jn',
+  유:'jud',유다서:'jud', 계:'rev',요한계시록:'rev',
+};
+function bibleUrl(txt) {
+  if (!txt) return null;
+  const m = String(txt).match(/([가-힣]+)\s*(\d+)/);
+  if (!m) return null;
+  const book = m[1].replace(/장$/, '');
+  let code = BIBLE_BOOKS[book];
+  if (!code) {
+    // 정확히 없으면 긴 이름부터 앞부분이 맞는 책을 찾음 (예: "요한복음서" → 요한복음)
+    const keys = Object.keys(BIBLE_BOOKS).sort((a, b) => b.length - a.length);
+    for (const k of keys) { if (book.startsWith(k)) { code = BIBLE_BOOKS[k]; break; } }
+  }
+  if (!code) return null;
+  const chap = parseInt(m[2], 10);
+  if (!chap) return null;
+  return 'https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=' + code + '&chap=' + chap;
 }
 
 // ── 헬퍼 ──
@@ -802,7 +848,9 @@ function render(d) {
   safe(() => {
     setText('sermon-badge', '이번 주 말씀 (1·2·3부)');
     setText('sermon-title', (p3.sermon_title||'').replace(/"/g,''));
-    setText('sermon-ref', p3.scripture||'');
+    const refTxt = p3.scripture || '';
+    const refUrl = bibleUrl(refTxt);
+    setHTML('sermon-ref', refUrl ? `<a href="${refUrl}" target="_blank" rel="noopener">${refTxt}</a>` : refTxt);
     setText('sermon-pastor', p3.preacher ? ('담임 ' + p3.preacher) : '');
   });
 
@@ -1042,7 +1090,12 @@ function render(d) {
     const br = d.bible_reading;
     if (!hasVal(br)) { hideCard('bible-grid'); return; }
     showCard('bible-grid');
-    setHTML('bible-grid', Object.entries(br).map(([day,txt]) => `<div class="b-day"><div class="b-d">${day}</div><div class="b-v">${txt||''}</div></div>`).join(''));
+    setHTML('bible-grid', Object.entries(br).map(([day,txt]) => {
+      const inner = `<div class="b-d">${day}</div><div class="b-v">${txt||''}</div>`;
+      const u = bibleUrl(txt);
+      return u ? `<a class="b-day" href="${u}" target="_blank" rel="noopener">${inner}</a>`
+               : `<div class="b-day">${inner}</div>`;
+    }).join(''));
   });
 
   // ── 생활 예고 ──
