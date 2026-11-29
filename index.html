@@ -177,8 +177,10 @@ html.dark .rd a { color:var(--accent); }
 
 /* ── WORSHIP GRID ── */
 .w-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
-.w-card { background:var(--ww); border-radius:10px; border:0.5px solid var(--bdr); padding:10px 12px; }
-.w-card.main { border:1.5px solid var(--gold); }
+.w-card { background:var(--ww); border-radius:10px; border:0.5px solid var(--bdr); padding:10px 12px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.w-card:active { background:rgba(26,53,102,0.06); }
+html.dark .w-card:active { background:rgba(255,255,255,0.08); }
+.sec .card { scroll-margin-top:56px; }
 .w-card-t { font-size:calc(10px * var(--fs,1)); color:var(--tg); margin-bottom:3px; }
 .w-card-v { font-size:calc(13px * var(--fs,1)); font-weight:700; color:var(--navy); }
 .w-card-v.gold { color:var(--gold); }
@@ -673,6 +675,15 @@ function linkByName(name, detail) {
   return detail || '';
 }
 
+// 예배부 칸을 누르면 해당 예배 순서 카드로 부드럽게 이동
+function goOrder(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const card = el.closest('.card') || el;
+  if (card.style.display === 'none') return; // 그 주에 없는 예배면 이동하지 않음
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 // ── 헬퍼 ──
 function row(num, label, detail, highlight) {
   // 번호(1, 2, 3…)는 표시하지 않습니다. 강조 줄(성경봉독·말씀)은 배경색으로만 구분.
@@ -870,10 +881,10 @@ function render(d) {
   // ── 예배부 그리드 ──
   safe(() => {
     setHTML('worship-grid', `
-    <div class="w-card"><div class="w-card-t">1·2부</div><div class="w-card-v">7:30 / 9:00</div><div class="w-card-s">${p12.conductor||''}</div></div>
-    <div class="w-card main"><div class="w-card-t">3부 예배</div><div class="w-card-v gold">오전 11:00</div><div class="w-card-s">${p3.conductor||''}</div></div>
-    <div class="w-card"><div class="w-card-t">4부 청년부</div><div class="w-card-v">오후 1:00</div><div class="w-card-s">${p4.conductor||''}</div></div>
-    <div class="w-card"><div class="w-card-t">오후 예배</div><div class="w-card-v">오후 4:00</div><div class="w-card-s">${pm.conductor||''}</div></div>
+    <div class="w-card" onclick="goOrder('p12-rows')"><div class="w-card-t">1·2부</div><div class="w-card-v">7:30 / 9:00</div><div class="w-card-s">${p12.conductor||''}</div></div>
+    <div class="w-card" onclick="goOrder('p3-rows')"><div class="w-card-t">3부 예배</div><div class="w-card-v gold">오전 11:00</div><div class="w-card-s">${p3.conductor||''}</div></div>
+    <div class="w-card" onclick="goOrder('p4-rows')"><div class="w-card-t">4부 청년부</div><div class="w-card-v">오후 1:00</div><div class="w-card-s">${p4.conductor||''}</div></div>
+    <div class="w-card" onclick="goOrder('pm-rows')"><div class="w-card-t">오후 예배</div><div class="w-card-v">오후 4:00</div><div class="w-card-s">${pm.conductor||''}</div></div>
     `);
   });
 
