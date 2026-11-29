@@ -355,6 +355,18 @@ body {
 .hd-tool.share { background:#FEE500; color:#191919; font-weight:700; }
 .hd-tool.share:active { background:#f5dc00; }
 
+/* ── 카톡 등 내장 브라우저 안내 띠 ── */
+#inapp-banner {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:#FEE500; color:#191919;
+  padding:9px 14px; font-size:12px; line-height:1.45;
+}
+#inapp-banner button {
+  flex-shrink:0; background:#191919; color:#FEE500; border:none;
+  border-radius:7px; padding:7px 11px; font-size:11.5px; font-weight:700;
+  font-family:'Noto Sans KR',sans-serif; cursor:pointer; white-space:nowrap;
+}
+
 /* ── 안내 토스트 (링크 복사 등) ── */
 #toast {
   position:fixed; left:50%; bottom:calc(76px + env(safe-area-inset-bottom));
@@ -635,6 +647,41 @@ function isStandalone() {
       || navigator.standalone === true;
 }
 
+// 카카오톡·네이버·인스타 등 앱 안의 내장 브라우저인지 (여기서는 홈 화면 설치가 불가능)
+function isInAppBrowser() {
+  return /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps/i.test(navigator.userAgent);
+}
+
+// 내장 브라우저에서 기본 브라우저(크롬/사파리)로 같은 주소 열기
+function openInBrowser() {
+  const url = location.origin + location.pathname;
+  const ua = navigator.userAgent;
+  if (/KAKAOTALK/i.test(ua)) {
+    location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+    return;
+  }
+  if (/android/i.test(ua)) {
+    location.href = 'intent://' + url.replace(/^https?:\/\//, '')
+      + '#Intent;scheme=https;package=com.android.chrome;end';
+    return;
+  }
+  // 아이폰의 다른 앱 내장 브라우저: 자동 전환이 막혀 있어 안내
+  alert('오른쪽 위 메뉴(⋯ 또는 공유 버튼)에서\n"Safari로 열기"를 선택해 주세요.');
+}
+
+// 내장 브라우저일 때 헤더 아래에 안내 띠 표시
+function showInAppBanner() {
+  if (!isInAppBrowser() || isStandalone()) return;
+  if (document.getElementById('inapp-banner')) return;
+  const b = document.createElement('div');
+  b.id = 'inapp-banner';
+  b.innerHTML = '<span>카카오톡 안에서 보고 계세요. 홈 화면에 추가하려면 크롬·사파리로 여세요.</span>'
+              + '<button onclick="openInBrowser()">브라우저로 열기</button>';
+  const header = document.querySelector('.header');
+  if (header && header.parentNode) header.parentNode.insertBefore(b, header.nextSibling);
+  else document.body.prepend(b);
+}
+
 function updateInstallBar() {
   const bar = document.querySelector('.install-bar');
   if (!bar) return;
@@ -642,6 +689,11 @@ function updateInstallBar() {
   bar.style.display = '';
   const btn = bar.querySelector('.ib-btn');
   const sub = bar.querySelector('.ib-s');
+  if (isInAppBrowser()) {
+    if (btn) btn.textContent = '브라우저로 열기';
+    if (sub) sub.textContent = '카카오톡 안에서는 설치가 안 돼요';
+    return;
+  }
   if (deferredInstall) {
     if (btn) btn.textContent = '바로 설치';
     if (sub) sub.textContent = '한 번만 누르면 설치됩니다';
@@ -653,6 +705,9 @@ function updateInstallBar() {
 
 async function showInstallGuide() {
   if (isStandalone()) return;
+
+  // 0) 카톡 등 내장 브라우저: 설치가 불가능하므로 크롬/사파리로 보냄
+  if (isInAppBrowser()) { openInBrowser(); return; }
 
   // 1) 안드로이드 Chrome: 한 번에 설치
   if (deferredInstall) {
@@ -1204,12 +1259,20 @@ function initKakao() {
 initPrefsUI();
 initKakao();
 updateInstallBar();
+showInAppBanner();
 loadJubo();
 
-// PWA Service Worker 등록
+// PWA Service Worker 등록 + 새 버전이 올라오면 한 번 자동 새로고침
 if ('serviceWorker' in navigator) {
+  const hadController = !!navigator.serviceWorker.controller; // 이미 설치된 상태였는지
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !refreshing) { refreshing = true; location.reload(); }
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => { try { reg.update(); } catch(e) {} }) // 열 때마다 새 버전 확인
+      .catch(() => {});
   });
 }
 </script>
