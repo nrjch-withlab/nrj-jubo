@@ -231,19 +231,21 @@ body {
 .s-route { font-size:calc(11.5px * var(--fs,1)); color:var(--tm); line-height:1.7; }
 
 /* ── INSTALL BANNER ── */
+/* 헤더 바로 아래 띠. 글자 배율 영향 없이 고정 */
 .install-bar {
+  --fs: 1;
   background: linear-gradient(90deg, var(--gold), var(--gold2));
-  border-radius: 11px;
-  padding: 12px 14px;
+  padding: 9px 10px 9px 14px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  cursor: pointer;
+  gap: 8px;
 }
-.ib-t { font-size:calc(13px * var(--fs,1)); font-weight:700; color:var(--navy); }
-.ib-s { font-size:calc(11px * var(--fs,1)); color:rgba(26,53,102,0.65); margin-top:1px; }
-.ib-btn { background:var(--navy); color:#fff; border:none; border-radius:7px; padding:7px 12px; font-size:calc(11.5px * var(--fs,1)); font-weight:700; cursor:pointer; font-family:'Noto Sans KR',sans-serif; white-space:nowrap; }
+.ib-text { flex:1; min-width:0; }
+.ib-t { font-size:12.5px; font-weight:700; color:var(--navy); line-height:1.3; }
+.ib-s { font-size:10.5px; color:rgba(26,53,102,0.7); margin-top:1px; line-height:1.3; }
+.ib-btn { flex-shrink:0; background:var(--navy); color:#fff; border:none; border-radius:7px; padding:7px 11px; font-size:11.5px; font-weight:700; cursor:pointer; font-family:'Noto Sans KR',sans-serif; white-space:nowrap; }
+.ib-close { flex-shrink:0; background:none; border:none; color:var(--navy); opacity:0.55; font-size:14px; padding:4px 6px; cursor:pointer; line-height:1; }
+.ib-close:active { opacity:1; }
 
 /* ── BOTTOM BAR ── */
 .bottom {
@@ -355,18 +357,6 @@ body {
 .hd-tool.share { background:#FEE500; color:#191919; font-weight:700; }
 .hd-tool.share:active { background:#f5dc00; }
 
-/* ── 카톡 등 내장 브라우저 안내 띠 ── */
-#inapp-banner {
-  display:flex; align-items:center; justify-content:space-between; gap:10px;
-  background:#FEE500; color:#191919;
-  padding:9px 14px; font-size:12px; line-height:1.45;
-}
-#inapp-banner button {
-  flex-shrink:0; background:#191919; color:#FEE500; border:none;
-  border-radius:7px; padding:7px 11px; font-size:11.5px; font-weight:700;
-  font-family:'Noto Sans KR',sans-serif; cursor:pointer; white-space:nowrap;
-}
-
 /* ── 안내 토스트 (링크 복사 등) ── */
 #toast {
   position:fixed; left:50%; bottom:calc(76px + env(safe-area-inset-bottom));
@@ -443,6 +433,16 @@ body {
       </div>
       <div id="archive-list"></div>
     </div>
+  </div>
+
+  <!-- 홈 화면 추가 안내 (설치 전에만 보임 · 닫으면 7일간 숨김 · 카톡 안에서는 '브라우저로 열기') -->
+  <div class="install-bar" id="install-bar" style="display:none">
+    <div class="ib-text">
+      <div class="ib-t">홈 화면에 추가하기</div>
+      <div class="ib-s">앱처럼 바로 열 수 있어요</div>
+    </div>
+    <button class="ib-btn" onclick="showInstallGuide()">추가 방법</button>
+    <button class="ib-close" onclick="dismissInstallBar()" title="닫기" aria-label="닫기">&#10005;</button>
   </div>
 
   <!-- TABS -->
@@ -551,14 +551,6 @@ body {
 
   <!-- S5: 알림·예고 -->
   <div id="s5" class="sec">
-    <div class="install-bar" onclick="showInstallGuide()">
-      <div>
-        <div class="ib-t">홈 화면에 추가하기</div>
-        <div class="ib-s">앱처럼 바로 열 수 있어요</div>
-      </div>
-      <button class="ib-btn">추가 방법</button>
-    </div>
-
     <!-- 금주 성경보기 -->
     <div class="card">
       <div class="card-head"><div class="card-title">금주의 성경보기</div></div>
@@ -606,9 +598,9 @@ function sw2(btn, id) {
 
 // ── 헬퍼 ──
 function row(num, label, detail, highlight) {
+  // 번호(1, 2, 3…)는 표시하지 않습니다. 강조 줄(성경봉독·말씀)은 배경색으로만 구분.
   const hi = highlight ? ' hi' : '';
-  const rn = highlight ? `<div class="rn g">${num}</div>` : `<div class="rn">${num}</div>`;
-  return `<div class="row${hi}">${rn}<div class="rl">${label}</div><div class="rd">${detail||''}</div></div>`;
+  return `<div class="row${hi}"><div class="rl">${label}</div><div class="rd">${detail||''}</div></div>`;
 }
 function simpleRow(label, detail) {
   return `<div class="row"><div class="rl">${label}</div><div class="rd">${detail||''}</div></div>`;
@@ -639,7 +631,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 window.addEventListener('appinstalled', () => {
   deferredInstall = null;
-  updateInstallBar();
+  dismissInstallBar(); // 설치됐으니 안내 바 숨김
 });
 
 function isStandalone() {
@@ -669,37 +661,45 @@ function openInBrowser() {
   alert('오른쪽 위 메뉴(⋯ 또는 공유 버튼)에서\n"Safari로 열기"를 선택해 주세요.');
 }
 
-// 내장 브라우저일 때 헤더 아래에 안내 띠 표시
-function showInAppBanner() {
-  if (!isInAppBrowser() || isStandalone()) return;
-  if (document.getElementById('inapp-banner')) return;
-  const b = document.createElement('div');
-  b.id = 'inapp-banner';
-  b.innerHTML = '<span>카카오톡 안에서 보고 계세요. 홈 화면에 추가하려면 크롬·사파리로 여세요.</span>'
-              + '<button onclick="openInBrowser()">브라우저로 열기</button>';
-  const header = document.querySelector('.header');
-  if (header && header.parentNode) header.parentNode.insertBefore(b, header.nextSibling);
-  else document.body.prepend(b);
+// 설치 안내 바를 닫으면 7일 동안 다시 보이지 않습니다
+function installBarDismissed() {
+  try {
+    const t = Number(localStorage.getItem('jubo_install_dismissed')) || 0;
+    return Date.now() - t < 7 * 24 * 60 * 60 * 1000;
+  } catch(e) { return false; }
+}
+function dismissInstallBar() {
+  try { localStorage.setItem('jubo_install_dismissed', String(Date.now())); } catch(e) {}
+  const bar = document.getElementById('install-bar');
+  if (bar) bar.style.display = 'none';
 }
 
+// 설치 안내 바 (헤더 바로 아래, 모든 탭에서 보임)
+//  - 이미 앱으로 실행 중이거나 닫은 지 7일 안이면 숨김
+//  - 카톡 등 내장 브라우저: "브라우저로 열기"
+//  - 안드로이드 크롬(설치 가능): "바로 설치"
+//  - 그 외: "추가 방법"
 function updateInstallBar() {
-  const bar = document.querySelector('.install-bar');
+  const bar = document.getElementById('install-bar');
   if (!bar) return;
-  if (isStandalone()) { bar.style.display = 'none'; return; }   // 이미 앱으로 실행 중
+  if (isStandalone() || installBarDismissed()) { bar.style.display = 'none'; return; }
   bar.style.display = '';
-  const btn = bar.querySelector('.ib-btn');
+  const t   = bar.querySelector('.ib-t');
   const sub = bar.querySelector('.ib-s');
+  const btn = bar.querySelector('.ib-btn');
   if (isInAppBrowser()) {
+    if (t)   t.textContent   = '카카오톡 안에서 보고 계세요';
+    if (sub) sub.textContent = '홈 화면에 추가하려면 크롬·사파리로 여세요';
     if (btn) btn.textContent = '브라우저로 열기';
-    if (sub) sub.textContent = '카카오톡 안에서는 설치가 안 돼요';
     return;
   }
+  if (t) t.textContent = '홈 화면에 추가하기';
   if (deferredInstall) {
-    if (btn) btn.textContent = '바로 설치';
     if (sub) sub.textContent = '한 번만 누르면 설치됩니다';
+    if (btn) btn.textContent = '바로 설치';
   } else {
-    if (btn) btn.textContent = '추가 방법';
     if (sub) sub.textContent = '앱처럼 바로 열 수 있어요';
+    if (btn) btn.textContent = '추가 방법';
   }
 }
 
@@ -1259,7 +1259,6 @@ function initKakao() {
 initPrefsUI();
 initKakao();
 updateInstallBar();
-showInAppBanner();
 loadJubo();
 
 // PWA Service Worker 등록 + 새 버전이 올라오면 한 번 자동 새로고침
