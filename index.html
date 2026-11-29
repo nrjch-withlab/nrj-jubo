@@ -2,13 +2,25 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1a3566">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="노량진교회 주보">
 <link rel="manifest" href="manifest.json">
 <title>노량진교회 주보</title>
+<script>
+/* 저장된 다크모드·글자크기 설정을 화면이 그려지기 전에 먼저 적용합니다 (깜빡임 방지) */
+(function(){
+  try {
+    var h = document.documentElement;
+    var t = localStorage.getItem('jubo_theme');
+    if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) h.classList.add('dark');
+    var f = localStorage.getItem('jubo_fs');
+    if (f === 'fs-lg' || f === 'fs-xl') h.classList.add(f);
+  } catch(e) {}
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -23,7 +35,36 @@
   --tm: #444;
   --tg: #888;
   --bdr: rgba(26,53,102,0.11);
+  --accent: var(--navy);   /* 글자 강조색 (다크모드에서 밝게 바뀜) */
+  --fs: 1;                 /* 글자 배율: 1 = 보통 */
 }
+
+/* ── 글자 크기 단계 (헤더·탭·하단바는 레이아웃 유지를 위해 고정) ── */
+html.fs-lg { --fs: 1.2; }
+html.fs-xl { --fs: 1.4; }
+.header, .tabs, .bottom, .viewing-banner, #loading, .rn, #toast { --fs: 1; }
+
+/* ── 다크모드 ── */
+html.dark {
+  color-scheme: dark;
+  --cream: #121620;
+  --ww: #1b2130;
+  --td: #eceef3;
+  --tm: #c7cad3;
+  --tg: #8e94a3;
+  --bdr: rgba(255,255,255,0.10);
+  --accent: #a9bff0;
+}
+html.dark .tab-btn.on, html.dark .w-card-v, html.dark .o-total .o-label,
+html.dark .b-v, html.dark .duty-table th, html.dark .duty-table .part-label,
+html.dark .cat-div, html.dark .archive-header h3, html.dark .archive-date,
+html.dark .bb.on { color: var(--accent); }
+html.dark .w-card-v.gold { color: var(--gold2); }
+html.dark .row.hi, html.dark .o-total { background: rgba(255,255,255,0.05); }
+html.dark .b-day, html.dark .duty-table th { background: rgba(255,255,255,0.08); }
+html.dark .tabs { box-shadow: 0 1px 8px rgba(0,0,0,0.45); }
+html.dark .bottom { box-shadow: 0 -3px 14px rgba(0,0,0,0.45); }
+html.dark .archive-item:hover { background: rgba(255,255,255,0.04); }
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html { scroll-behavior: smooth; }
 body {
@@ -32,7 +73,7 @@ body {
   color: var(--td);
   max-width: 480px;
   margin: 0 auto;
-  font-size: 13px;
+  font-size:calc(13px * var(--fs,1));
   min-height: 100vh;
 }
 
@@ -47,26 +88,26 @@ body {
   content: '✝';
   position: absolute;
   right: -8px; top: -10px;
-  font-size: 120px;
+  font-size:calc(120px * var(--fs,1));
   color: rgba(255,255,255,0.04);
   pointer-events: none;
 }
 .hd-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
-.church-name { font-family:'Noto Serif KR',serif; font-size:22px; font-weight:700; color:#fff; letter-spacing:-0.3px; }
-.church-sub { font-size:11px; color:rgba(255,255,255,0.5); margin-top:2px; font-weight:300; }
+.church-name { font-family:'Noto Serif KR',serif; font-size:calc(22px * var(--fs,1)); font-weight:700; color:#fff; letter-spacing:-0.3px; }
+.church-sub { font-size:calc(11px * var(--fs,1)); color:rgba(255,255,255,0.5); margin-top:2px; font-weight:300; }
 .year-badge {
   background: rgba(255,255,255,0.14);
   border-radius: 6px;
   padding: 5px 10px;
-  font-size: 10px;
+  font-size:calc(10px * var(--fs,1));
   color: rgba(255,255,255,0.8);
   font-weight:600;
   letter-spacing:0.5px;
   white-space:nowrap;
 }
 .hd-divider { height:1px; background:linear-gradient(90deg,var(--gold),transparent); margin:10px 0 8px; }
-.jubo-no { font-size:11px; color:var(--gold2); font-weight:600; letter-spacing:1px; margin-bottom:3px; }
-.jubo-date { font-size:12px; color:rgba(255,255,255,0.65); font-weight:300; }
+.jubo-no { font-size:calc(11px * var(--fs,1)); color:var(--gold2); font-weight:600; letter-spacing:1px; margin-bottom:3px; }
+.jubo-date { font-size:calc(12px * var(--fs,1)); color:rgba(255,255,255,0.65); font-weight:300; }
 
 /* ── TAB NAV ── */
 .tabs {
@@ -83,7 +124,7 @@ body {
   flex: 1;
   min-width: 60px;
   padding: 12px 4px;
-  font-size: 11.5px;
+  font-size:calc(11.5px * var(--fs,1));
   font-weight: 500;
   color: var(--tg);
   border: none;
@@ -105,17 +146,17 @@ body {
 .card { background:var(--ww); border-radius:12px; border:0.5px solid var(--bdr); overflow:hidden; margin-bottom:10px; }
 .card-head { background:var(--navy); padding:9px 14px; }
 .card-head.gold { background:linear-gradient(90deg,var(--gold),var(--gold2)); }
-.card-title { font-family:'Noto Serif KR',serif; font-size:12.5px; font-weight:600; color:#fff; letter-spacing:0.3px; }
+.card-title { font-family:'Noto Serif KR',serif; font-size:calc(12.5px * var(--fs,1)); font-weight:600; color:#fff; letter-spacing:0.3px; }
 .card-title.dark { color:var(--navy); }
 
 /* ── ROWS ── */
 .row { display:flex; align-items:center; padding:9px 14px; border-bottom:0.5px solid var(--bdr); gap:10px; }
 .row:last-child { border-bottom:none; }
 .row.hi { background:rgba(26,53,102,0.04); }
-.rn { width:20px; height:20px; border-radius:50%; background:var(--navy); color:#fff; font-size:9px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.rn { width:20px; height:20px; border-radius:50%; background:var(--navy); color:#fff; font-size:calc(9px * var(--fs,1)); font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .rn.g { background:var(--gold); color:var(--navy); }
-.rl { flex:1; font-size:12.5px; color:var(--td); font-weight:500; }
-.rd { font-size:11px; color:var(--tg); text-align:right; max-width:160px; line-height:1.5; white-space:pre-line; }
+.rl { flex:1; font-size:calc(12.5px * var(--fs,1)); color:var(--td); font-weight:500; }
+.rd { font-size:calc(11px * var(--fs,1)); color:var(--tg); text-align:right; max-width:160px; line-height:1.5; white-space:pre-line; }
 
 /* ── SERMON CARD ── */
 .sermon-bg {
@@ -126,58 +167,58 @@ body {
   position: relative;
   overflow: hidden;
 }
-.sermon-bg::after { content:'✝'; position:absolute; right:10px; bottom:-12px; font-size:72px; color:rgba(255,255,255,0.04); }
-.s-badge { display:inline-block; background:var(--gold); color:var(--navy); font-size:9px; font-weight:700; padding:3px 9px; border-radius:20px; margin-bottom:8px; letter-spacing:0.5px; }
-.s-title { font-family:'Noto Serif KR',serif; font-size:17px; font-weight:700; color:#fff; line-height:1.4; margin-bottom:6px; }
-.s-ref { font-size:12px; color:var(--gold2); margin-bottom:10px; white-space:pre-line; }
-.s-pastor { font-size:11px; color:rgba(255,255,255,0.55); }
+.sermon-bg::after { content:'✝'; position:absolute; right:10px; bottom:-12px; font-size:calc(72px * var(--fs,1)); color:rgba(255,255,255,0.04); }
+.s-badge { display:inline-block; background:var(--gold); color:var(--navy); font-size:calc(9px * var(--fs,1)); font-weight:700; padding:3px 9px; border-radius:20px; margin-bottom:8px; letter-spacing:0.5px; }
+.s-title { font-family:'Noto Serif KR',serif; font-size:calc(17px * var(--fs,1)); font-weight:700; color:#fff; line-height:1.4; margin-bottom:6px; }
+.s-ref { font-size:calc(12px * var(--fs,1)); color:var(--gold2); margin-bottom:10px; white-space:pre-line; }
+.s-pastor { font-size:calc(11px * var(--fs,1)); color:rgba(255,255,255,0.55); }
 
 /* ── WORSHIP GRID ── */
 .w-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
 .w-card { background:var(--ww); border-radius:10px; border:0.5px solid var(--bdr); padding:10px 12px; }
 .w-card.main { border:1.5px solid var(--gold); }
-.w-card-t { font-size:10px; color:var(--tg); margin-bottom:3px; }
-.w-card-v { font-size:13px; font-weight:700; color:var(--navy); }
+.w-card-t { font-size:calc(10px * var(--fs,1)); color:var(--tg); margin-bottom:3px; }
+.w-card-v { font-size:calc(13px * var(--fs,1)); font-weight:700; color:var(--navy); }
 .w-card-v.gold { color:var(--gold); }
-.w-card-s { font-size:11px; color:var(--tm); margin-top:2px; }
+.w-card-s { font-size:calc(11px * var(--fs,1)); color:var(--tm); margin-top:2px; }
 
 /* ── NOTICE ITEMS ── */
 .ni { padding:11px 14px; border-bottom:0.5px solid var(--bdr); }
 .ni:last-child { border-bottom:none; }
-.ntag { display:inline-block; font-size:9.5px; font-weight:700; padding:2px 7px; border-radius:4px; margin-bottom:4px; letter-spacing:0.2px; }
+.ntag { display:inline-block; font-size:calc(9.5px * var(--fs,1)); font-weight:700; padding:2px 7px; border-radius:4px; margin-bottom:4px; letter-spacing:0.2px; }
 .t-new { background:#e8f4fd; color:#1a6fb5; }
 .t-imp { background:#fef3e2; color:#b45309; }
 .t-reg { background:#f0f7ee; color:#2e6b1e; }
 .t-sp  { background:#f0eeff; color:#4a35b8; }
 .t-mis { background:#fce8e8; color:#a32d2d; }
 .t-etc { background:#f1efe8; color:#5f5e5a; }
-.n-title { font-size:13px; font-weight:700; color:var(--td); margin-bottom:3px; line-height:1.4; }
-.n-desc { font-size:11.5px; color:var(--tm); line-height:1.65; white-space:pre-line; }
-.n-date { font-size:10.5px; color:var(--tg); margin-top:4px; }
+.n-title { font-size:calc(13px * var(--fs,1)); font-weight:700; color:var(--td); margin-bottom:3px; line-height:1.4; }
+.n-desc { font-size:calc(11.5px * var(--fs,1)); color:var(--tm); line-height:1.65; white-space:pre-line; }
+.n-date { font-size:calc(10.5px * var(--fs,1)); color:var(--tg); margin-top:4px; }
 
 /* ── OFFERING ── */
 .o-row { display:flex; justify-content:space-between; align-items:flex-start; padding:8px 14px; border-bottom:0.5px solid var(--bdr); }
 .o-row:last-child { border-bottom:none; }
-.o-label { font-size:12.5px; color:var(--tm); min-width:70px; }
-.o-value { font-size:12px; color:var(--td); text-align:right; flex:1; line-height:1.6; word-break:keep-all; }
+.o-label { font-size:calc(12.5px * var(--fs,1)); color:var(--tm); min-width:70px; }
+.o-value { font-size:calc(12px * var(--fs,1)); color:var(--td); text-align:right; flex:1; line-height:1.6; word-break:keep-all; }
 .o-total { background:rgba(26,53,102,0.04); }
 .o-total .o-label { font-weight:700; color:var(--navy); }
-.o-total .o-value { font-size:13px; font-weight:700; }
+.o-total .o-value { font-size:calc(13px * var(--fs,1)); font-weight:700; }
 
 /* ── BIBLE GRID ── */
 .bible-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:12px 14px; }
 .b-day { background:rgba(26,53,102,0.06); border-radius:8px; padding:8px; text-align:center; }
-.b-d { font-size:10px; color:var(--tg); margin-bottom:3px; }
-.b-v { font-size:11px; font-weight:700; color:var(--navy); line-height:1.4; }
+.b-d { font-size:calc(10px * var(--fs,1)); color:var(--tg); margin-bottom:3px; }
+.b-v { font-size:calc(11px * var(--fs,1)); font-weight:700; color:var(--navy); line-height:1.4; }
 
 /* ── SCHEDULE ── */
 .sch-item { padding:9px 14px; border-bottom:0.5px solid var(--bdr); display:flex; gap:10px; align-items:flex-start; }
 .sch-item:last-child { border-bottom:none; }
-.sch-date { font-size:11px; font-weight:700; color:var(--gold); min-width:80px; flex-shrink:0; padding-top:1px; }
-.sch-desc { font-size:12.5px; color:var(--td); line-height:1.5; }
+.sch-date { font-size:calc(11px * var(--fs,1)); font-weight:700; color:var(--gold); min-width:80px; flex-shrink:0; padding-top:1px; }
+.sch-desc { font-size:calc(12.5px * var(--fs,1)); color:var(--td); line-height:1.5; }
 
 /* ── DUTY TABLE ── */
-.duty-table { width:100%; border-collapse:collapse; font-size:11.5px; }
+.duty-table { width:100%; border-collapse:collapse; font-size:calc(11.5px * var(--fs,1)); }
 .duty-table th { background:rgba(26,53,102,0.08); color:var(--navy); font-weight:700; padding:6px 10px; text-align:center; border-bottom:0.5px solid var(--bdr); }
 .duty-table td { padding:7px 10px; border-bottom:0.5px solid var(--bdr); color:var(--tm); text-align:center; }
 .duty-table tr:last-child td { border-bottom:none; }
@@ -186,8 +227,8 @@ body {
 /* ── SHUTTLE ── */
 .shuttle-item { padding:9px 14px; border-bottom:0.5px solid var(--bdr); }
 .shuttle-item:last-child { border-bottom:none; }
-.s-part { font-size:10.5px; font-weight:700; color:#fff; background:var(--navy); display:inline-block; padding:2px 8px; border-radius:4px; margin-bottom:4px; }
-.s-route { font-size:11.5px; color:var(--tm); line-height:1.7; }
+.s-part { font-size:calc(10.5px * var(--fs,1)); font-weight:700; color:#fff; background:var(--navy); display:inline-block; padding:2px 8px; border-radius:4px; margin-bottom:4px; }
+.s-route { font-size:calc(11.5px * var(--fs,1)); color:var(--tm); line-height:1.7; }
 
 /* ── INSTALL BANNER ── */
 .install-bar {
@@ -200,9 +241,9 @@ body {
   margin-bottom: 10px;
   cursor: pointer;
 }
-.ib-t { font-size:13px; font-weight:700; color:var(--navy); }
-.ib-s { font-size:11px; color:rgba(26,53,102,0.65); margin-top:1px; }
-.ib-btn { background:var(--navy); color:#fff; border:none; border-radius:7px; padding:7px 12px; font-size:11.5px; font-weight:700; cursor:pointer; font-family:'Noto Sans KR',sans-serif; white-space:nowrap; }
+.ib-t { font-size:calc(13px * var(--fs,1)); font-weight:700; color:var(--navy); }
+.ib-s { font-size:calc(11px * var(--fs,1)); color:rgba(26,53,102,0.65); margin-top:1px; }
+.ib-btn { background:var(--navy); color:#fff; border:none; border-radius:7px; padding:7px 12px; font-size:calc(11.5px * var(--fs,1)); font-weight:700; cursor:pointer; font-family:'Noto Sans KR',sans-serif; white-space:nowrap; }
 
 /* ── BOTTOM BAR ── */
 .bottom {
@@ -217,15 +258,15 @@ body {
 }
 .bb {
   flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
-  font-size:10px; color:var(--tg);
+  font-size:calc(10px * var(--fs,1)); color:var(--tg);
   cursor:pointer; background:none; border:none;
   font-family:'Noto Sans KR',sans-serif; padding:3px 0;
 }
 .bb.on { color:var(--navy); }
-.bi { font-size:19px; line-height:1; }
+.bi { font-size:calc(19px * var(--fs,1)); line-height:1; }
 
 /* ── FELLOWSHIP TAGS ── */
-.f-tag { display:inline-block; font-size:9.5px; font-weight:700; padding:2px 7px; border-radius:4px; margin-right:5px; }
+.f-tag { display:inline-block; font-size:calc(9.5px * var(--fs,1)); font-weight:700; padding:2px 7px; border-radius:4px; margin-right:5px; }
 .f-brs { background:#fce8e8; color:#a32d2d; }
 .f-cong { background:#e8f4fd; color:#1a6fb5; }
 .f-bible { background:#f0f7ee; color:#2e6b1e; }
@@ -236,12 +277,12 @@ body {
   display:flex; align-items:center; justify-content:center; flex-direction:column;
   gap:12px; z-index:999;
 }
-.loading-cross { font-size:40px; animation: pulse 1.5s ease-in-out infinite; }
+.loading-cross { font-size:calc(40px * var(--fs,1)); animation: pulse 1.5s ease-in-out infinite; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
-.loading-text { font-size:13px; color:var(--tg); }
+.loading-text { font-size:calc(13px * var(--fs,1)); color:var(--tg); }
 
 /* ── CATEGORY DIVIDER ── */
-.cat-div { font-size:11px; font-weight:700; color:var(--navy); padding:10px 14px 4px; letter-spacing:0.5px; }
+.cat-div { font-size:calc(11px * var(--fs,1)); font-weight:700; color:var(--navy); padding:10px 14px 4px; letter-spacing:0.5px; }
 
 /* ── 지난 주보 모달 ── */
 .archive-overlay {
@@ -263,11 +304,11 @@ body {
   display: flex; align-items: center; justify-content: space-between;
   position: sticky; top: 0; background: var(--ww); z-index: 10;
 }
-.archive-header h3 { font-size: 15px; font-weight: 700; color: var(--navy); }
+.archive-header h3 { font-size:calc(15px * var(--fs,1)); font-weight: 700; color: var(--navy); }
 .archive-close {
   width: 28px; height: 28px; border-radius: 50%;
   background: var(--bdr); border: none; cursor: pointer;
-  font-size: 16px; color: var(--tg); display: flex; align-items: center; justify-content: center;
+  font-size:calc(16px * var(--fs,1)); color: var(--tg); display: flex; align-items: center; justify-content: center;
 }
 .archive-item {
   display: flex; align-items: center; justify-content: space-between;
@@ -277,16 +318,16 @@ body {
 .archive-item:hover { background: var(--cream); }
 .archive-item:last-child { border-bottom: none; }
 .archive-item-left { flex: 1; }
-.archive-date { font-size: 13px; font-weight: 700; color: var(--navy); }
-.archive-sermon { font-size: 11.5px; color: var(--tg); margin-top: 3px; }
-.archive-arrow { font-size: 16px; color: var(--tg); }
+.archive-date { font-size:calc(13px * var(--fs,1)); font-weight: 700; color: var(--navy); }
+.archive-sermon { font-size:calc(11.5px * var(--fs,1)); color: var(--tg); margin-top: 3px; }
+.archive-arrow { font-size:calc(16px * var(--fs,1)); color: var(--tg); }
 .archive-badge {
-  font-size: 9px; font-weight: 700; background: var(--gold);
+  font-size:calc(9px * var(--fs,1)); font-weight: 700; background: var(--gold);
   color: var(--navy); padding: 2px 7px; border-radius: 10px; margin-left: 6px;
 }
 .archive-empty {
   padding: 40px 20px; text-align: center;
-  font-size: 13px; color: var(--tg); line-height: 2;
+  font-size:calc(13px * var(--fs,1)); color: var(--tg); line-height: 2;
 }
 
 /* ── 지난주보 보기 버튼 (헤더 내) ── */
@@ -294,24 +335,49 @@ body {
   display: flex; align-items: center; gap: 5px;
   background: rgba(255,255,255,0.15); border: none;
   border-radius: 7px; padding: 5px 10px;
-  font-size: 11px; color: rgba(255,255,255,0.85);
+  font-size:calc(11px * var(--fs,1)); color: rgba(255,255,255,0.85);
   cursor: pointer; font-family: 'Noto Sans KR', sans-serif;
   font-weight: 500; white-space: nowrap;
 }
 .archive-btn:active { background: rgba(255,255,255,0.25); }
 
+/* ── 헤더 도구 버튼 줄 (지난주보 · 글자크기 · 다크모드 · 공유) ── */
+.hd-tools { display:flex; gap:6px; margin-top:12px; flex-wrap:wrap; }
+.hd-tool {
+  display:flex; align-items:center; gap:4px;
+  background: rgba(255,255,255,0.15); border:none;
+  border-radius:7px; padding:6px 10px;
+  font-size:calc(11px * var(--fs,1)); color:rgba(255,255,255,0.9);
+  cursor:pointer; font-family:'Noto Sans KR',sans-serif;
+  font-weight:500; white-space:nowrap;
+}
+.hd-tool:active { background: rgba(255,255,255,0.28); }
+.hd-tool.share { background:#FEE500; color:#191919; font-weight:700; }
+.hd-tool.share:active { background:#f5dc00; }
+
+/* ── 안내 토스트 (링크 복사 등) ── */
+#toast {
+  position:fixed; left:50%; bottom:calc(76px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(10px);
+  background:rgba(20,24,34,0.93); color:#fff;
+  padding:10px 16px; border-radius:10px; font-size:calc(12px * var(--fs,1)); line-height:1.5;
+  opacity:0; pointer-events:none; transition:all .25s; z-index:300;
+  max-width:88%; text-align:center;
+}
+#toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
 /* ── 이전주보 보는 중 배너 ── */
 .viewing-banner {
   display: none; background: var(--gold);
   padding: 8px 14px; text-align: center;
-  font-size: 12px; font-weight: 700; color: var(--navy);
+  font-size:calc(12px * var(--fs,1)); font-weight: 700; color: var(--navy);
   position: sticky; top: 45px; z-index: 49;
 }
 .viewing-banner.show { display: block; }
 .viewing-banner button {
   margin-left: 10px; background: var(--navy); color: #fff;
   border: none; border-radius: 5px; padding: 3px 10px;
-  font-size: 11px; font-weight: 700; cursor: pointer;
+  font-size:calc(11px * var(--fs,1)); font-weight: 700; cursor: pointer;
   font-family: 'Noto Sans KR', sans-serif;
 }
 </style>
@@ -332,15 +398,23 @@ body {
         <div class="church-name">노량진교회</div>
         <div class="church-sub">대한예수교장로회(통합) · since 1906</div>
       </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-        <div class="year-badge" id="year-badge"></div>
-        <button class="archive-btn" onclick="openArchive()">&#128218; 지난 주보</button>
-      </div>
+      <div class="year-badge" id="year-badge"></div>
     </div>
     <div class="hd-divider"></div>
     <div class="jubo-no" id="jubo-no"></div>
     <div class="jubo-date" id="jubo-date"></div>
+
+    <!-- 도구 버튼: 지난주보 · 글자크기 · 다크모드 · 카톡공유 -->
+    <div class="hd-tools">
+      <button class="hd-tool" onclick="openArchive()">&#128218; 지난 주보</button>
+      <button class="hd-tool" id="fs-btn" onclick="cycleFontSize()" title="글자 크기 바꾸기">가 보통</button>
+      <button class="hd-tool" id="theme-btn" onclick="toggleTheme()" title="다크모드 켜기/끄기">&#9790; 다크</button>
+      <button class="hd-tool share" onclick="shareJubo()" title="카카오톡 등으로 주보 공유">&#128172; 카톡 공유</button>
+    </div>
   </div>
+
+  <!-- 안내 토스트 -->
+  <div id="toast"></div>
 
   <!-- 이전 주보 보는 중 배너 -->
   <div class="viewing-banner" id="viewing-banner">
@@ -537,12 +611,76 @@ function tagHtml(tag) {
   return `<span class="ntag ${cls}">${tag}</span>`;
 }
 
-// ── PWA 설치 안내 ──
-function showInstallGuide() {
+// ══════════════════════════════════════════════
+//  홈 화면에 추가 (PWA 설치)
+//  - 안드로이드 Chrome: 버튼 한 번에 설치창이 바로 뜸
+//  - 아이폰: 애플 정책상 "공유 → 홈 화면에 추가" 안내만 가능
+//  - 이미 홈 화면에서 연 경우: 안내 바 자동 숨김
+// ══════════════════════════════════════════════
+let deferredInstall = null;
+
+// 안드로이드 Chrome이 "설치 가능" 신호를 보내면 받아둡니다
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  updateInstallBar();
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstall = null;
+  updateInstallBar();
+});
+
+function isStandalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      || navigator.standalone === true;
+}
+
+function updateInstallBar() {
+  const bar = document.querySelector('.install-bar');
+  if (!bar) return;
+  if (isStandalone()) { bar.style.display = 'none'; return; }   // 이미 앱으로 실행 중
+  bar.style.display = '';
+  const btn = bar.querySelector('.ib-btn');
+  const sub = bar.querySelector('.ib-s');
+  if (deferredInstall) {
+    if (btn) btn.textContent = '바로 설치';
+    if (sub) sub.textContent = '한 번만 누르면 설치됩니다';
+  } else {
+    if (btn) btn.textContent = '추가 방법';
+    if (sub) sub.textContent = '앱처럼 바로 열 수 있어요';
+  }
+}
+
+async function showInstallGuide() {
+  if (isStandalone()) return;
+
+  // 1) 안드로이드 Chrome: 한 번에 설치
+  if (deferredInstall) {
+    try {
+      deferredInstall.prompt();
+      await deferredInstall.userChoice;
+    } catch(e) { console.error('설치창 오류:', e); }
+    deferredInstall = null;
+    updateInstallBar();
+    return;
+  }
+
+  // 2) 그 외: 기기별 안내
   const ua = navigator.userAgent;
-  let msg = '브라우저 하단 또는 상단의 공유 아이콘(□↑)을 누른 후\n"홈 화면에 추가"를 선택하세요.';
-  if (/android/i.test(ua)) {
-    msg = 'Chrome 우측 상단 메뉴(⋮) →\n"홈 화면에 추가"를 선택하세요.';
+  const isIOS = /iphone|ipad|ipod/i.test(ua);
+  let msg;
+  if (isIOS) {
+    msg = '① 화면 아래(또는 위) 공유 버튼 □↑ 을 누르세요\n'
+        + '② 목록을 아래로 내려 "홈 화면에 추가"를 누르세요\n'
+        + '③ 오른쪽 위 "추가"를 누르면 끝!\n\n'
+        + '※ Safari 또는 Chrome에서 열어 주세요.';
+  } else if (/android/i.test(ua)) {
+    msg = '① 오른쪽 위 메뉴(⋮)를 누르세요\n'
+        + '② "홈 화면에 추가" 또는 "앱 설치"를 누르세요\n'
+        + '③ "설치"를 누르면 끝!';
+  } else {
+    msg = '브라우저 주소창 오른쪽의 설치 아이콘(⊕ 또는 모니터 모양)을 누르거나,\n'
+        + '메뉴에서 "앱 설치" / "홈 화면에 추가"를 선택하세요.';
   }
   alert('📱 홈 화면에 추가하는 방법\n\n' + msg);
 }
@@ -567,240 +705,301 @@ async function loadJubo() {
   }
 }
 
+let currentJubo = null; // 공유 문구에 쓰기 위해 현재 주보 데이터를 보관
+
 function render(d) {
-  const m = d.meta || {};
-  const w = d.worship || {};
+  d = d || {};
+  currentJubo = d;
+  // 섹션별 안전 실행: 한 섹션에서 오류가 나도 나머지는 정상 표시됩니다.
+  const safe = (fn) => { try { fn(); } catch (e) { console.error('섹션 렌더 오류:', e); } };
+  const el = (id) => document.getElementById(id);
+  const setText = (id, v) => { const n = el(id); if (n) n.textContent = v; };
+  const setHTML = (id, v) => { const n = el(id); if (n) n.innerHTML = v; };
+  const card = (id) => { const n = el(id); return n ? n.closest('.card') : null; };
+  const hideCard = (id) => { const c = card(id); if (c) c.style.display = 'none'; };
+  const showCard = (id) => { const c = card(id); if (c) c.style.display = ''; };
+  const hasVal = (o) => o && typeof o === 'object' && Object.keys(o).length > 0;
+
+  const m   = d.meta || {};
+  const w   = d.worship || {};
+  const p12 = w.part1_2 || {};
+  const p3  = w.part3 || {};
+  const p4  = w.part4 || {};
+  const pm  = w.afternoon || {};
+  const ww  = w.wednesday || {};
+  const fr  = w.friday || {};
 
   // ── 헤더 ──
-  document.getElementById('year-badge').textContent = (m.year || '') + '주년';
-  document.getElementById('jubo-no').textContent = `주일예배순서 ${m.volume||''} ${m.issue||''}`;
-  document.getElementById('jubo-date').textContent = `${m.date||''} (주일) · ${m.season||''}`;
+  safe(() => {
+    setText('year-badge', m.year ? (m.year + '주년') : '');
+    setText('jubo-no', ('주일예배순서 ' + (m.volume||'') + ' ' + (m.issue||'')).trim());
+    setText('jubo-date', (m.date||'') + ' (주일) · ' + (m.season||''));
+  });
 
   // ── 예배부 그리드 ──
-  document.getElementById('worship-grid').innerHTML = `
-    <div class="w-card"><div class="w-card-t">1·2부</div><div class="w-card-v">7:30 / 9:00</div><div class="w-card-s">${w.part1_2.conductor}</div></div>
-    <div class="w-card main"><div class="w-card-t">3부 예배</div><div class="w-card-v gold">오전 11:00</div><div class="w-card-s">${w.part3.conductor}</div></div>
-    <div class="w-card"><div class="w-card-t">4부 청년부</div><div class="w-card-v">오후 1:00</div><div class="w-card-s">${w.part4.conductor}</div></div>
-    <div class="w-card"><div class="w-card-t">오후 예배</div><div class="w-card-v">오후 4:00</div><div class="w-card-s">${w.afternoon.conductor}</div></div>
-  `;
+  safe(() => {
+    setHTML('worship-grid', `
+    <div class="w-card"><div class="w-card-t">1·2부</div><div class="w-card-v">7:30 / 9:00</div><div class="w-card-s">${p12.conductor||''}</div></div>
+    <div class="w-card main"><div class="w-card-t">3부 예배</div><div class="w-card-v gold">오전 11:00</div><div class="w-card-s">${p3.conductor||''}</div></div>
+    <div class="w-card"><div class="w-card-t">4부 청년부</div><div class="w-card-v">오후 1:00</div><div class="w-card-s">${p4.conductor||''}</div></div>
+    <div class="w-card"><div class="w-card-t">오후 예배</div><div class="w-card-v">오후 4:00</div><div class="w-card-s">${pm.conductor||''}</div></div>
+    `);
+  });
 
   // ── 설교 카드 ──
-  const p3 = w.part3 || {};
-  document.getElementById('sermon-badge').textContent = '이번 주 말씀 (1·2·3부)';
-  document.getElementById('sermon-title').textContent = (p3.sermon_title||'').replace(/"/g,'');
-  document.getElementById('sermon-ref').textContent = p3.scripture||'';
-  document.getElementById('sermon-pastor').textContent = '담임 ' + (p3.preacher||'');
+  safe(() => {
+    setText('sermon-badge', '이번 주 말씀 (1·2·3부)');
+    setText('sermon-title', (p3.sermon_title||'').replace(/"/g,''));
+    setText('sermon-ref', p3.scripture||'');
+    setText('sermon-pastor', p3.preacher ? ('담임 ' + p3.preacher) : '');
+  });
 
   // ── 1·2부 순서 ──
-  const p12 = w.part1_2 || {};
-  document.getElementById('p12-label').textContent = (p12.label||'') + ' · 인도: ' + (p12.conductor||'');
-  document.getElementById('p12-rows').innerHTML = [
-    row(1,'입례송',p12.intro_song),
-    row(2,'신앙고백',p12.creed),
-    row(3,'성시교독',p12.responsive_reading),
-    row(4,'찬송',p12.hymn),
-    row(5,'기도',p12.prayer),
-    row(6,'송영',p12.choir),
-    row(7,'봉헌송',p12.offering_song),
-    row(8,'봉헌기도',p12.offering_prayer),
-    row(9,'교회생활',p12.church_life),
-    row(10,'찬양대 찬송', Array.isArray(p12.choir_anthem) ? p12.choir_anthem.join('<br>') : (p12.choir_anthem||'')),
-    row(11,'성경봉독',p12.scripture,true),
-    row(12,'말씀선포',p12.sermon_title+'<br>'+p12.preacher,true),
-    row(13,'결단 찬송',p12.closing_hymn),
-    row(14,'합심기도',p12.unison_prayer),
-    row(15,'축도',p12.benediction),
-  ].join('');
+  safe(() => {
+    setText('p12-label', (p12.label||'') + ' · 인도: ' + (p12.conductor||''));
+    setHTML('p12-rows', [
+      row(1,'입례송',p12.intro_song),
+      row(2,'신앙고백',p12.creed),
+      row(3,'성시교독',p12.responsive_reading),
+      row(4,'찬송',p12.hymn),
+      row(5,'기도',p12.prayer),
+      row(6,'송영',p12.choir),
+      row(7,'봉헌송',p12.offering_song),
+      row(8,'봉헌기도',p12.offering_prayer),
+      row(9,'교회생활',p12.church_life),
+      row(10,'찬양대 찬송', Array.isArray(p12.choir_anthem) ? p12.choir_anthem.join('<br>') : (p12.choir_anthem||'')),
+      row(11,'성경봉독',p12.scripture,true),
+      row(12,'말씀선포',(p12.sermon_title||'')+'<br>'+(p12.preacher||''),true),
+      row(13,'결단 찬송',p12.closing_hymn),
+      row(14,'합심기도',p12.unison_prayer),
+      row(15,'축도',p12.benediction),
+    ].join(''));
+  });
 
   // ── 3부 순서 ──
-  document.getElementById('p3-label').textContent = (p3.label||'') + ' · 인도: ' + (p3.conductor||'');
-  document.getElementById('p3-rows').innerHTML = [
-    row(1,'입례송',p3.intro_song),
-    row(2,'신앙고백',p3.creed),
-    row(3,'찬양',p3.praise),
-    row(4,'기도',p3.prayer),
-    row(5,'송영','찬양대'),
-    row(6,'봉헌송',p3.offering_song),
-    row(7,'봉헌기도',p3.offering_prayer),
-    row(8,'교회생활',p3.church_life),
-    row(9,'찬양대 찬양','소망찬양대'),
-    row(10,'성경봉독',p3.scripture,true),
-    row(11,'말씀선포',p3.sermon_title+'<br>'+p3.preacher,true),
-    row(12,'결단 찬송',p3.closing_hymn),
-    row(13,'합심기도',p3.unison_prayer),
-    row(14,'축도',p3.benediction),
-  ].join('');
+  safe(() => {
+    setText('p3-label', (p3.label||'') + ' · 인도: ' + (p3.conductor||''));
+    setHTML('p3-rows', [
+      row(1,'입례송',p3.intro_song),
+      row(2,'신앙고백',p3.creed),
+      row(3,'찬양',p3.praise),
+      row(4,'기도',p3.prayer),
+      row(5,'송영','찬양대'),
+      row(6,'봉헌송',p3.offering_song),
+      row(7,'봉헌기도',p3.offering_prayer),
+      row(8,'교회생활',p3.church_life),
+      row(9,'찬양대 찬양','소망찬양대'),
+      row(10,'성경봉독',p3.scripture,true),
+      row(11,'말씀선포',(p3.sermon_title||'')+'<br>'+(p3.preacher||''),true),
+      row(12,'결단 찬송',p3.closing_hymn),
+      row(13,'합심기도',p3.unison_prayer),
+      row(14,'축도',p3.benediction),
+    ].join(''));
+  });
 
   // ── 4부 순서 ──
-  const p4 = w.part4 || {};
-  document.getElementById('p4-label').textContent = (p4.label||'') + ' · 인도: ' + (p4.conductor||'');
-  document.getElementById('p4-rows').innerHTML = [
-    row(1,'중보적기도',p4.intercessory_prayer),
-    row(2,'찬양',p4.praise),
-    row(3,'기도',p4.prayer),
-    row(4,'봉헌',p4.offering),
-    row(5,'성경봉독',p4.scripture,true),
-    row(6,'말씀',p4.sermon_title+'<br>'+p4.preacher,true),
-    row(7,'축도',p4.benediction),
-  ].join('');
+  safe(() => {
+    if (!hasVal(p4)) { hideCard('p4-rows'); return; }
+    showCard('p4-rows');
+    setText('p4-label', (p4.label||'') + ' · 인도: ' + (p4.conductor||''));
+    setHTML('p4-rows', [
+      row(1,'중보적기도',p4.intercessory_prayer),
+      row(2,'찬양',p4.praise),
+      row(3,'기도',p4.prayer),
+      row(4,'봉헌',p4.offering),
+      row(5,'성경봉독',p4.scripture,true),
+      row(6,'말씀',(p4.sermon_title||'')+'<br>'+(p4.preacher||''),true),
+      row(7,'축도',p4.benediction),
+    ].join(''));
+  });
 
   // ── 오후 예배 ──
-  const pm = w.afternoon || {};
-  document.getElementById('pm-label').textContent = (pm.label||'') + ' ' + (pm.subtitle||'') + ' · ' + (pm.time||'') + ' · 인도: ' + (pm.conductor||'');
-  document.getElementById('pm-rows').innerHTML = (pm.order||[]).map((o,i) =>
-    row(i+1, o.name, o.detail)
-  ).join('');
+  safe(() => {
+    if (!hasVal(pm)) { hideCard('pm-rows'); return; }
+    showCard('pm-rows');
+    setText('pm-label', (pm.label||'') + ' ' + (pm.subtitle||'') + ' · ' + (pm.time||'') + ' · 인도: ' + (pm.conductor||''));
+    setHTML('pm-rows', (pm.order||[]).map((o,i) => row(i+1, (o&&o.name)||'', (o&&o.detail)||'')).join(''));
+  });
 
   // ── 삼일예배 ──
-  const ww = w.wednesday || {};
-  document.getElementById('wed-rows').innerHTML = [
-    simpleRow('일시', (ww.date||'') + ' ' + (ww.times||'')),
-    simpleRow('인도', ww.conductor||''),
-    simpleRow('찬송', ww.hymns||''),
-    simpleRow('기도', ww.prayer||''),
-    simpleRow('찬양대', ww.choir||''),
-    simpleRow('성경봉독', ww.scripture||''),
-    simpleRow('말씀', ww.sermon_title||''),
-  ].join('');
+  safe(() => {
+    if (!hasVal(ww)) { hideCard('wed-rows'); return; }
+    showCard('wed-rows');
+    setHTML('wed-rows', [
+      simpleRow('일시', (ww.date||'') + ' ' + (ww.times||'')),
+      simpleRow('인도', ww.conductor||''),
+      simpleRow('찬송', ww.hymns||''),
+      simpleRow('기도', ww.prayer||''),
+      simpleRow('찬양대', ww.choir||''),
+      simpleRow('성경봉독', ww.scripture||''),
+      simpleRow('말씀', ww.sermon_title||''),
+    ].join(''));
+  });
 
   // ── 금요성령기도회 ──
-  const fr = w.friday || {};
-  document.getElementById('fri-rows').innerHTML = [
-    simpleRow('일시', (fr.date||'') + ' ' + (fr.time||'')),
-    simpleRow('인도', fr.conductor||''),
-    simpleRow('찬양', fr.praise||''),
-    simpleRow('성경봉독', fr.scripture||''),
-    simpleRow('말씀', fr.sermon_title||''),
-    simpleRow('기도', fr.prayer||''),
-  ].join('');
+  safe(() => {
+    if (!hasVal(fr)) { hideCard('fri-rows'); return; }
+    showCard('fri-rows');
+    setHTML('fri-rows', [
+      simpleRow('일시', (fr.date||'') + ' ' + (fr.time||'')),
+      simpleRow('인도', fr.conductor||''),
+      simpleRow('찬양', fr.praise||''),
+      simpleRow('성경봉독', fr.scripture||''),
+      simpleRow('말씀', fr.sermon_title||''),
+      simpleRow('기도', fr.prayer||''),
+    ].join(''));
+  });
 
   // ── S2: 교회생활 ──
-  let clHtml = '';
-  d.church_life.forEach(cat => {
-    clHtml += `<div class="cat-div">¶ ${cat.category}</div>`;
-    clHtml += '<div class="card">';
-    cat.items.forEach(item => {
-      clHtml += `<div class="ni">`;
-      if (item.tag) clHtml += tagHtml(item.tag);
-      clHtml += `<div class="n-title">${item.num ? item.num+'. ' : ''}${item.title}</div>`;
-      if (item.desc) clHtml += `<div class="n-desc">${item.desc}</div>`;
-      clHtml += `</div>`;
+  safe(() => {
+    const list = Array.isArray(d.church_life) ? d.church_life : [];
+    if (!list.length) {
+      setHTML('church-life-content', '<div class="ni" style="color:var(--tg);font-size:calc(12px * var(--fs,1));">이번 주 교회생활 소식이 없습니다.</div>');
+      return;
+    }
+    let clHtml = '';
+    list.forEach(cat => {
+      if (!cat) return;
+      clHtml += `<div class="cat-div">¶ ${cat.category||''}</div>`;
+      clHtml += '<div class="card">';
+      (cat.items||[]).forEach(item => {
+        if (!item) return;
+        clHtml += `<div class="ni">`;
+        if (item.tag) clHtml += tagHtml(item.tag);
+        clHtml += `<div class="n-title">${item.num ? item.num+'. ' : ''}${item.title||''}</div>`;
+        if (item.desc) clHtml += `<div class="n-desc">${item.desc}</div>`;
+        clHtml += `</div>`;
+      });
+      clHtml += '</div>';
     });
-    clHtml += '</div>';
+    setHTML('church-life-content', clHtml);
   });
-  document.getElementById('church-life-content').innerHTML = clHtml;
 
-  // ── S3: 책임담당 ──
-  const du = d.duty;
-  const dutyHtml = `
-    <table class="duty-table">
-      <tr>
-        <th></th><th>구분</th><th>기도</th><th>안내</th><th>봉헌</th>
-      </tr>
-      ${['part1','part2','part3','part4'].map((p,i)=>`
+  // ── S3: 주일 책임 담당 (표) ──
+  safe(() => {
+    const du = d.duty || {};
+    const today = du.today || {};
+    const next  = du.next || {};
+    const cell = (obj, key) => (obj && obj[key]) ? obj[key] : {};
+    const parts = ['part1','part2','part3','part4'];
+    const hasToday = parts.some(p => hasVal(today[p]));
+    const hasNext  = parts.some(p => hasVal(next[p]));
+    if (!hasToday && !hasNext) { hideCard('duty-content'); return; }
+    showCard('duty-content');
+    const dutyHtml = `
+      <table class="duty-table">
+        <tr><th></th><th>구분</th><th>기도</th><th>안내</th><th>봉헌</th></tr>
+        ${hasToday ? parts.map((p,i)=>{ const c=cell(today,p); return `
         <tr>
-          ${i===0 ? '<td rowspan="4" style="font-weight:700;color:var(--navy);font-size:11px;">오늘</td>' : ''}
+          ${i===0 ? '<td rowspan="4" style="font-weight:700;color:var(--accent);font-size:calc(11px * var(--fs,1));">오늘</td>' : ''}
           <td class="part-label">${i+1}부</td>
-          <td>${du.today[p].prayer}</td>
-          <td>${du.today[p].guide}</td>
-          <td>${du.today[p].offering}</td>
-        </tr>
-      `).join('')}
-      ${['part1','part2','part3','part4'].map((p,i)=>`
+          <td>${c.prayer||''}</td>
+          <td>${c.guide||''}</td>
+          <td>${c.offering||''}</td>
+        </tr>`; }).join('') : ''}
+        ${hasNext ? parts.map((p,i)=>{ const c=cell(next,p); return `
         <tr>
-          ${i===0 ? '<td rowspan="4" style="font-weight:700;color:var(--tg);font-size:11px;">다음주</td>' : ''}
+          ${i===0 ? '<td rowspan="4" style="font-weight:700;color:var(--tg);font-size:calc(11px * var(--fs,1));">다음주</td>' : ''}
           <td class="part-label" style="color:var(--tg)">${i+1}부</td>
-          <td style="color:var(--tg)">${du.next[p].prayer}</td>
-          <td style="color:var(--tg)">${du.next[p].guide}</td>
-          <td style="color:var(--tg)">${du.next[p].offering}</td>
-        </tr>
-      `).join('')}
-    </table>
-  `;
-  document.getElementById('duty-content').innerHTML = dutyHtml;
+          <td style="color:var(--tg)">${c.prayer||''}</td>
+          <td style="color:var(--tg)">${c.guide||''}</td>
+          <td style="color:var(--tg)">${c.offering||''}</td>
+        </tr>`; }).join('') : ''}
+      </table>`;
+    setHTML('duty-content', dutyHtml);
+  });
 
-  // 예배 안내
-  document.getElementById('worship-guide-title').textContent = du.worship_guide.title;
-  let wgHtml = '';
-  ['today','next'].forEach((period, pi) => {
-    du.worship_guide[period].forEach(item => {
-      wgHtml += `<div class="row"><div class="rl">${pi===0?'오늘':'다음주'} ${item.part}</div><div class="rd">${item.names}</div></div>`;
+  // ── 예배 안내 ──
+  safe(() => {
+    const wg = (d.duty || {}).worship_guide;
+    if (!hasVal(wg)) { hideCard('worship-guide-content'); return; }
+    showCard('worship-guide-content');
+    setText('worship-guide-title', wg.title||'');
+    let wgHtml = '';
+    ['today','next'].forEach((period, pi) => {
+      (wg[period]||[]).forEach(item => {
+        if (!item) return;
+        wgHtml += `<div class="row"><div class="rl">${pi===0?'오늘':'다음주'} ${item.part||''}</div><div class="rd">${item.names||''}</div></div>`;
+      });
     });
+    setHTML('worship-guide-content', wgHtml);
   });
-  document.getElementById('worship-guide-content').innerHTML = wgHtml;
 
-  // 심방 담당
-  let icHtml = '';
-  du.intercession.today.forEach(item => {
-    icHtml += `<div class="row"><div class="rl" style="color:var(--tg);font-size:11px;">오늘 ${item.part}</div><div class="rd">${item.name}</div></div>`;
+  // ── 심방 담당 ──
+  safe(() => {
+    const ic = (d.duty || {}).intercession;
+    if (!hasVal(ic)) { hideCard('intercession-content'); return; }
+    showCard('intercession-content');
+    let icHtml = '';
+    (ic.today||[]).forEach(item => {
+      if (!item) return;
+      icHtml += `<div class="row"><div class="rl" style="color:var(--tg);font-size:calc(11px * var(--fs,1));">오늘 ${item.part||''}</div><div class="rd">${item.name||''}</div></div>`;
+    });
+    (ic.next||[]).forEach(item => {
+      if (!item) return;
+      icHtml += `<div class="row"><div class="rl" style="color:var(--tg);font-size:calc(11px * var(--fs,1));">다음주 ${item.part||''}</div><div class="rd">${item.name||''}</div></div>`;
+    });
+    setHTML('intercession-content', icHtml);
   });
-  du.intercession.next.forEach(item => {
-    icHtml += `<div class="row"><div class="rl" style="color:var(--tg);font-size:11px;">다음주 ${item.part}</div><div class="rd">${item.name}</div></div>`;
-  });
-  document.getElementById('intercession-content').innerHTML = icHtml;
 
-  // 셔틀버스
-  const sh = d.shuttle;
-  document.getElementById('shuttle-content').innerHTML = `
-    <div class="shuttle-item"><span class="s-part">1부</span><div class="s-route">${sh.part1}</div></div>
-    <div class="shuttle-item"><span class="s-part">2부</span><div class="s-route">${sh.part2}</div></div>
-    <div class="shuttle-item"><span class="s-part">3부 ①</span><div class="s-route">${sh.part3_a}</div></div>
-    <div class="shuttle-item"><span class="s-part">3부 ②</span><div class="s-route">${sh.part3_b}</div></div>
-    <div class="shuttle-item" style="border:none"><div class="s-route" style="color:var(--tg);font-size:11px;">※귀가 차량 미운행 · 문의: ${sh.contact}</div></div>
-  `;
+  // ── 셔틀버스 ──
+  safe(() => {
+    const sh = d.shuttle;
+    if (!hasVal(sh)) { hideCard('shuttle-content'); return; }
+    showCard('shuttle-content');
+    setHTML('shuttle-content', `
+      <div class="shuttle-item"><span class="s-part">1부</span><div class="s-route">${sh.part1||''}</div></div>
+      <div class="shuttle-item"><span class="s-part">2부</span><div class="s-route">${sh.part2||''}</div></div>
+      <div class="shuttle-item"><span class="s-part">3부 ①</span><div class="s-route">${sh.part3_a||''}</div></div>
+      <div class="shuttle-item"><span class="s-part">3부 ②</span><div class="s-route">${sh.part3_b||''}</div></div>
+      <div class="shuttle-item" style="border:none"><div class="s-route" style="color:var(--tg);font-size:calc(11px * var(--fs,1));">※귀가 차량 미운행 · 문의: ${sh.contact||''}</div></div>
+    `);
+  });
 
   // ── S4: 성도의 교제 ──
-  const fe = d.fellowship;
-  let feHtml = '';
-  if (fe.bereaved && fe.bereaved.length) {
-    fe.bereaved.forEach(f => {
-      feHtml += `<div class="ni"><span class="f-tag f-brs">별세</span><div class="n-desc" style="margin-top:2px">${f.content}</div></div>`;
-    });
-  }
-  if (fe.congratulations && fe.congratulations.length) {
-    fe.congratulations.forEach(f => {
-      feHtml += `<div class="ni"><span class="f-tag f-cong">축하</span><div class="n-desc" style="margin-top:2px">${f.content}</div></div>`;
-    });
-  }
-  if (fe.bible_completion && fe.bible_completion.length) {
-    fe.bible_completion.forEach(f => {
-      feHtml += `<div class="ni"><span class="f-tag f-bible">성경쓰기</span><div class="n-desc" style="margin-top:2px">${f.content}</div></div>`;
-    });
-  }
-  if (!feHtml) feHtml = '<div class="ni" style="color:var(--tg);font-size:12px;">이번 주 교제 소식이 없습니다.</div>';
-  document.getElementById('fellowship-content').innerHTML = feHtml;
-
-  // 헌금 명단
-  const of = d.offering_list;
-  let ofHtml = '';
-  const ofKeys = ['십일조','범사의감사','범사의감사_summary','영적은혜','육신의평강','사업및형통','생일감사','장학헌금','이웃사랑헌금','선교회비','기타헌금'];
-  ofKeys.forEach(k => {
-    if (of[k] && k !== '범사의감사_summary') {
-      const label = k === '기타헌금' ? '기타' : k;
-      ofHtml += `<div class="o-row"><div class="o-label">${label}</div><div class="o-value" style="font-size:11px;line-height:1.7">${of[k]}</div></div>`;
-    }
+  safe(() => {
+    const fe = d.fellowship || {};
+    let feHtml = '';
+    if (Array.isArray(fe.bereaved)) fe.bereaved.forEach(f => { if (f) feHtml += `<div class="ni"><span class="f-tag f-brs">별세</span><div class="n-desc" style="margin-top:2px">${f.content||''}</div></div>`; });
+    if (Array.isArray(fe.congratulations)) fe.congratulations.forEach(f => { if (f) feHtml += `<div class="ni"><span class="f-tag f-cong">축하</span><div class="n-desc" style="margin-top:2px">${f.content||''}</div></div>`; });
+    if (Array.isArray(fe.bible_completion)) fe.bible_completion.forEach(f => { if (f) feHtml += `<div class="ni"><span class="f-tag f-bible">성경쓰기</span><div class="n-desc" style="margin-top:2px">${f.content||''}</div></div>`; });
+    if (!feHtml) feHtml = '<div class="ni" style="color:var(--tg);font-size:calc(12px * var(--fs,1));">이번 주 교제 소식이 없습니다.</div>';
+    setHTML('fellowship-content', feHtml);
   });
-  // 범사의감사 별도 처리
-  if (of['범사의감사']) {
-    ofHtml = `<div class="o-row"><div class="o-label">십일조</div><div class="o-value" style="font-size:11px;line-height:1.7">${of['십일조']||''}</div></div>`
-           + `<div class="o-row"><div class="o-label">범사의감사</div><div class="o-value" style="font-size:11px;line-height:1.7">${of['범사의감사']}</div></div>`;
-    ['영적은혜','육신의평강','사업및형통','생일감사','장학헌금','이웃사랑헌금','선교회비','기타헌금'].forEach(k => {
-      if (of[k]) ofHtml += `<div class="o-row"><div class="o-label">${k}</div><div class="o-value" style="font-size:11px;line-height:1.7">${of[k]}</div></div>`;
-    });
-  }
-  ofHtml += `<div class="o-row o-total"><div class="o-label">안내</div><div class="o-value">${of.note||''}</div></div>`;
-  document.getElementById('offering-content').innerHTML = ofHtml;
+
+  // ── 헌금 명단 ──
+  safe(() => {
+    const of = d.offering_list;
+    if (!hasVal(of)) { hideCard('offering-content'); return; }
+    showCard('offering-content');
+    const line = (label, val) => `<div class="o-row"><div class="o-label">${label}</div><div class="o-value" style="font-size:calc(11px * var(--fs,1));line-height:1.7">${val||''}</div></div>`;
+    let ofHtml = '';
+    if (of['범사의감사']) {
+      ofHtml += line('십일조', of['십일조']);
+      ofHtml += line('범사의감사', of['범사의감사']);
+      ['영적은혜','육신의평강','사업및형통','생일감사','장학헌금','이웃사랑헌금','선교회비','기타헌금'].forEach(k => { if (of[k]) ofHtml += line(k === '기타헌금' ? '기타' : k, of[k]); });
+    } else {
+      ['십일조','범사의감사','영적은혜','육신의평강','사업및형통','생일감사','장학헌금','이웃사랑헌금','선교회비','기타헌금'].forEach(k => { if (of[k]) ofHtml += line(k === '기타헌금' ? '기타' : k, of[k]); });
+    }
+    ofHtml += `<div class="o-row o-total"><div class="o-label">안내</div><div class="o-value">${of.note||''}</div></div>`;
+    setHTML('offering-content', ofHtml);
+  });
 
   // ── S5: 성경보기 ──
-  const br = d.bible_reading;
-  document.getElementById('bible-grid').innerHTML = Object.entries(br).map(([day,txt])=>
-    `<div class="b-day"><div class="b-d">${day}</div><div class="b-v">${txt}</div></div>`
-  ).join('');
+  safe(() => {
+    const br = d.bible_reading;
+    if (!hasVal(br)) { hideCard('bible-grid'); return; }
+    showCard('bible-grid');
+    setHTML('bible-grid', Object.entries(br).map(([day,txt]) => `<div class="b-day"><div class="b-d">${day}</div><div class="b-v">${txt||''}</div></div>`).join(''));
+  });
 
-  // 생활 예고
-  document.getElementById('schedule-content').innerHTML = d.schedule.map(s =>
-    `<div class="sch-item"><div class="sch-date">${s.date}</div><div class="sch-desc">${s.desc}</div></div>`
-  ).join('');
+  // ── 생활 예고 ──
+  safe(() => {
+    const sc = Array.isArray(d.schedule) ? d.schedule : [];
+    if (!sc.length) { hideCard('schedule-content'); return; }
+    showCard('schedule-content');
+    setHTML('schedule-content', sc.map(s => `<div class="sch-item"><div class="sch-date">${(s&&s.date)||''}</div><div class="sch-desc">${(s&&s.desc)||''}</div></div>`).join(''));
+  });
 }
 
 // ── 현재/지난 주보 구분 ──
@@ -863,7 +1062,7 @@ async function loadArchiveList() {
     listEl.innerHTML = `
       <div class="archive-empty">
         아직 보관된 지난 주보가 없습니다.<br>
-        <span style="font-size:11px;color:#aaa">매주 주보 교체 시 이전 파일을<br>archive/ 폴더에 저장하면 여기에 표시됩니다.</span>
+        <span style="font-size:calc(11px * var(--fs,1));color:#aaa">매주 주보 교체 시 이전 파일을<br>archive/ 폴더에 저장하면 여기에 표시됩니다.</span>
       </div>`;
   }
 }
@@ -885,7 +1084,126 @@ async function loadArchiveJubo(filename) {
   }
 }
 
+// ══════════════════════════════════════════════
+//  글자 크기 (보통 → 크게 → 아주 크게 순환)
+// ══════════════════════════════════════════════
+const FS_LEVELS = [
+  { cls: '',      label: '가 보통' },
+  { cls: 'fs-lg', label: '가 크게' },
+  { cls: 'fs-xl', label: '가 아주 크게' },
+];
+function currentFsIdx() {
+  const h = document.documentElement;
+  return h.classList.contains('fs-xl') ? 2 : h.classList.contains('fs-lg') ? 1 : 0;
+}
+function applyFontSize(idx) {
+  const h = document.documentElement;
+  h.classList.remove('fs-lg', 'fs-xl');
+  if (FS_LEVELS[idx].cls) h.classList.add(FS_LEVELS[idx].cls);
+  const b = document.getElementById('fs-btn');
+  if (b) b.textContent = FS_LEVELS[idx].label;
+  try { localStorage.setItem('jubo_fs', FS_LEVELS[idx].cls || 'fs-md'); } catch(e) {}
+}
+function cycleFontSize() { applyFontSize((currentFsIdx() + 1) % FS_LEVELS.length); }
+
+// ══════════════════════════════════════════════
+//  다크모드
+// ══════════════════════════════════════════════
+function applyTheme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  const b = document.getElementById('theme-btn');
+  if (b) b.innerHTML = dark ? '&#9728; 밝게' : '&#9790; 다크';
+  try { localStorage.setItem('jubo_theme', dark ? 'dark' : 'light'); } catch(e) {}
+}
+function toggleTheme() { applyTheme(!document.documentElement.classList.contains('dark')); }
+
+// 시작 시 버튼 글자를 현재 상태에 맞춤
+function initPrefsUI() {
+  const b = document.getElementById('fs-btn');
+  if (b) b.textContent = FS_LEVELS[currentFsIdx()].label;
+  const t = document.getElementById('theme-btn');
+  if (t) t.innerHTML = document.documentElement.classList.contains('dark') ? '&#9728; 밝게' : '&#9790; 다크';
+}
+
+// ══════════════════════════════════════════════
+//  공유 (카카오톡 등)
+//  - 기본: 스마트폰 공유창이 열리고 거기서 카카오톡을 고르면 됩니다. 설정 필요 없음.
+//  - 선택: 카카오 개발자센터에서 JavaScript 키를 받아 아래에 넣으면
+//          카카오톡 전용 공유로 바로 보냅니다. (비워두면 기본 방식 사용)
+// ══════════════════════════════════════════════
+const KAKAO_JS_KEY = '';
+
+function getShareInfo() {
+  const m  = (currentJubo && currentJubo.meta) || {};
+  const p3 = (currentJubo && currentJubo.worship && currentJubo.worship.part3) || {};
+  const url = location.origin + location.pathname;
+  const title = '노량진교회 주보' + (m.date ? ' · ' + m.date : '');
+  const sermon = (p3.sermon_title || '').replace(/"/g, '');
+  const ref = (p3.scripture || '').replace(/\n/g, ' ');
+  let text = title;
+  if (sermon) text += '\n이번 주 말씀: ' + sermon;
+  if (ref) text += ' (' + ref + ')';
+  return { title, text, url };
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+async function shareJubo() {
+  const s = getShareInfo();
+
+  // 1) 카카오 SDK가 준비돼 있으면 카카오톡으로 바로 공유
+  if (KAKAO_JS_KEY && window.Kakao && window.Kakao.isInitialized && window.Kakao.isInitialized()) {
+    try {
+      window.Kakao.Share.sendDefault({
+        objectType: 'text',
+        text: s.text,
+        link: { mobileWebUrl: s.url, webUrl: s.url },
+      });
+      return;
+    } catch(e) { console.error('카카오 공유 오류:', e); }
+  }
+
+  // 2) 스마트폰 기본 공유창 (여기서 카카오톡 선택)
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: s.title, text: s.text, url: s.url });
+      return;
+    } catch(e) {
+      if (e && e.name === 'AbortError') return; // 사용자가 취소함
+    }
+  }
+
+  // 3) 공유창이 없는 환경(PC 등): 링크 복사
+  try {
+    await navigator.clipboard.writeText(s.url);
+    showToast('주보 링크가 복사되었습니다.\n카카오톡에 붙여넣어 보내세요.');
+  } catch(e) {
+    window.prompt('아래 링크를 복사해 카카오톡에 붙여넣으세요', s.url);
+  }
+}
+
+function initKakao() {
+  if (!KAKAO_JS_KEY) return;
+  const sc = document.createElement('script');
+  sc.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
+  sc.onload = () => {
+    try { if (!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_JS_KEY); }
+    catch(e) { console.error('카카오 초기화 오류:', e); }
+  };
+  document.head.appendChild(sc);
+}
+
 // 실행
+initPrefsUI();
+initKakao();
+updateInstallBar();
 loadJubo();
 
 // PWA Service Worker 등록
