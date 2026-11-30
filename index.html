@@ -1288,7 +1288,9 @@ function getShareInfo() {
   const url = location.origin + location.pathname;
   const title = '노량진교회 주보' + (m.date ? ' · ' + m.date : '');
   const sermon = (p3.sermon_title || '').replace(/"/g, '');
-  const ref = (p3.scripture || '').replace(/\n/g, ' ');
+  // 본문은 "고린도후서 5장 11~15절"까지만 (면수·합독 표시는 제외)
+  const refMatch = String(p3.scripture || '').match(/[가-힣]+\s*\d+[장편](?:\s*\d+\s*[~\-–]\s*\d+절|\s*\d+절)?/);
+  const ref = refMatch ? refMatch[0] : '';
   let text = title;
   if (sermon) text += '\n이번 주 말씀: ' + sermon;
   if (ref) text += ' (' + ref + ')';
@@ -1322,7 +1324,8 @@ async function shareJubo() {
   // 2) 스마트폰 기본 공유창 (여기서 카카오톡 선택)
   if (navigator.share) {
     try {
-      await navigator.share({ title: s.title, text: s.text, url: s.url });
+      // 제목을 따로 넘기면 안드로이드에서 제목+내용이 합쳐져 두 번 보이므로 내용만 넘김
+      await navigator.share({ text: s.text, url: s.url });
       return;
     } catch(e) {
       if (e && e.name === 'AbortError') return; // 사용자가 취소함
