@@ -408,7 +408,7 @@ a.b-day:active { opacity:0.65; }
 <body>
 
 <div id="loading">
-  <div class="loading-cross">노량진교회</div>
+  <div class="loading-cross">노량진교회 스마트주보</div>
   <div class="loading-text">주보를 불러오는 중...</div>
 </div>
 
@@ -418,7 +418,7 @@ a.b-day:active { opacity:0.65; }
   <div class="header">
     <div class="hd-top">
       <div>
-        <div class="church-name">노량진교회</div>
+        <div class="church-name">노량진교회 스마트주보</div>
         <div class="church-sub">대한예수교장로회(통합) · since 1906</div>
       </div>
     </div>
@@ -909,7 +909,7 @@ function render(d) {
     const refTxt = p3.scripture || '';
     const refUrl = bibleUrl(refTxt);
     setHTML('sermon-ref', refUrl ? `<a href="${refUrl}" target="_blank" rel="noopener">${refTxt}</a>` : refTxt);
-    setText('sermon-pastor', p3.preacher ? ('담임 ' + p3.preacher) : '');
+    setText('sermon-pastor', p3.preacher || '');  // 자동화가 '여충호 담임목사' 형태로 넘겨줌
   });
 
   // ── 1·2부 순서 ──
