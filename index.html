@@ -648,7 +648,7 @@ function bibleUrl(txt) {
 function linkScripture(txt) {
   if (!txt) return '';
   const t = String(txt);
-  const m = t.match(/[가-힣]+\s*\d+[장편](?:\s*\d+\s*[~\-–]\s*\d+절|\s*\d+절)?/);
+  const m = t.match(/[가-힣]+\s*\d+[장편](?:\s*\d+\s*[~\-–∼〜～﹣−]\s*\d+절|\s*\d+절)?/);
   if (!m) return t;
   const u = bibleUrl(m[0]);
   if (!u) return t;
@@ -1289,7 +1289,7 @@ function getShareInfo() {
   const title = '노량진교회 주보' + (m.date ? ' · ' + m.date : '');
   const sermon = (p3.sermon_title || '').replace(/"/g, '');
   // 본문은 "고린도후서 5장 11~15절"까지만 (면수·합독 표시는 제외)
-  const refMatch = String(p3.scripture || '').match(/[가-힣]+\s*\d+[장편](?:\s*\d+\s*[~\-–]\s*\d+절|\s*\d+절)?/);
+  const refMatch = String(p3.scripture || '').match(/[가-힣]+\s*\d+[장편](?:\s*\d+\s*[~\-–∼〜～﹣−]\s*\d+절|\s*\d+절)?/);
   const ref = refMatch ? refMatch[0] : '';
   let text = title;
   if (sermon) text += '\n이번 주 말씀: ' + sermon;
