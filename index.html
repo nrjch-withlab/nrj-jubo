@@ -156,7 +156,17 @@ body {
 .tab-btn.on { color:var(--navy); border-bottom-color:var(--gold); font-weight:700; }
 
 /* ── SECTIONS ── */
-.sec { display:none; padding:14px; padding-bottom:80px; }
+.sec { display:none; padding:14px; padding-bottom:4px; }
+
+/* ── 푸터 (모든 탭 아래 공통) ── */
+.footer { padding:22px 18px calc(84px + env(safe-area-inset-bottom, 0px)); text-align:center; color:var(--tg); font-size:calc(11px * var(--fs,1)); line-height:1.9; }
+.footer .f-name { font-family:'Noto Serif KR',serif; font-weight:700; color:var(--tm); font-size:calc(12.5px * var(--fs,1)); margin-bottom:2px; }
+.footer a { color:var(--tg); text-decoration:none; }
+.footer a:active { color:var(--navy); }
+html.dark .footer a:active { color:var(--accent); }
+.footer .f-links { margin-top:8px; }
+.footer .f-links a { padding:0 6px; }
+.footer .f-small { margin-top:8px; font-size:calc(10px * var(--fs,1)); opacity:0.75; }
 .sec.on { display:block; animation: fi .2s ease; }
 @keyframes fi { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
 
@@ -174,7 +184,7 @@ body {
 .rn { width:20px; height:20px; border-radius:50%; background:var(--navy); color:#fff; font-size:calc(9px * var(--fs,1)); font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .rn.g { background:var(--gold); color:var(--navy); }
 .rl { flex:1; font-size:calc(12.5px * var(--fs,1)); color:var(--td); font-weight:500; }
-.rd { font-size:calc(11px * var(--fs,1)); color:var(--tg); text-align:right; max-width:160px; line-height:1.5; white-space:pre-line; }
+.rd { font-size:calc(11px * var(--fs,1)); color:var(--tg); text-align:right; max-width:68%; line-height:1.5; white-space:pre-line; word-break:keep-all; overflow-wrap:anywhere; }
 .rd a { color:var(--navy); text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; }
 html.dark .rd a { color:var(--accent); }
 
@@ -202,7 +212,7 @@ html.dark .w-card:active { background:rgba(255,255,255,0.08); }
 .w-card-t { font-size:calc(10px * var(--fs,1)); color:var(--tg); margin-bottom:3px; }
 .w-card-v { font-size:calc(13px * var(--fs,1)); font-weight:700; color:var(--navy); }
 .w-card-v.gold { color:var(--gold); }
-.w-card-s { font-size:calc(11px * var(--fs,1)); color:var(--tm); margin-top:2px; }
+.w-card-s { font-size:calc(11px * var(--fs,1)); color:var(--tm); margin-top:2px; word-break:keep-all; }
 
 /* ── NOTICE ITEMS ── */
 .ni { padding:11px 14px; border-bottom:0.5px solid var(--bdr); }
@@ -436,6 +446,7 @@ a.b-day:active { opacity:0.65; }
       <button class="hd-tool" onclick="openArchive()">지난 주보</button>
       <button class="hd-tool" id="fs-btn" onclick="cycleFontSize()" title="글자 크기 바꾸기">가 보통</button>
       <button class="hd-tool" id="theme-btn" onclick="toggleTheme()" title="다크모드 켜기/끄기">다크</button>
+      <a class="hd-tool" href="https://www.nrjch.or.kr/" target="_blank" rel="noopener" title="노량진교회 홈페이지">홈페이지</a>
       <button class="hd-tool share" onclick="shareJubo()" title="카카오톡 등으로 주보 공유">카톡 공유</button>
     </div>
   </div>
@@ -590,6 +601,17 @@ a.b-day:active { opacity:0.65; }
     </div>
   </div>
 
+  <!-- FOOTER (모든 탭 공통) -->
+  <div class="footer">
+    <div class="f-name">대한예수교장로회(통합) 노량진교회</div>
+    <div><a href="https://www.nrjch.or.kr/company/location_1" target="_blank" rel="noopener">서울 동작구 노량진로30길 12 (06908)</a></div>
+    <div><a href="tel:02-814-3425">전화 02-814-3425</a> · <a href="mailto:nrjch@nrjch.or.kr">nrjch@nrjch.or.kr</a></div>
+    <div class="f-links">
+      <a href="https://www.nrjch.or.kr/" target="_blank" rel="noopener">홈페이지</a>·<a href="https://www.youtube.com/channel/UCli6NtLcLX-C4dbhjTYauFw" target="_blank" rel="noopener">유튜브</a>·<a href="https://pf.kakao.com/_lqdKxb" target="_blank" rel="noopener">카카오채널</a>·<a href="https://www.instagram.com/norangjin_church" target="_blank" rel="noopener">인스타그램</a>
+    </div>
+    <div class="f-small"><a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> · 노량진교회 스마트주보</div>
+  </div>
+
   <!-- BOTTOM BAR -->
   <div class="bottom">
     <button class="bb on" onclick="sw2(this,'s1')" id="b1">예배</button>
@@ -703,14 +725,20 @@ function goOrder(id) {
   card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// 이름과 직함 사이('김용균 목사')가 줄바꿈으로 갈라지지 않게 묶음
+function nb(txt) {
+  if (!txt) return '';
+  return String(txt).replace(/ (담임목사|원로목사|안수집사|목사|권사|장로|집사|전도사|강도사|선교사|사모)/g, '\u00A0$1');
+}
+
 // ── 헬퍼 ──
 function row(num, label, detail, highlight) {
   // 번호(1, 2, 3…)는 표시하지 않습니다. 강조 줄(성경봉독·말씀)은 배경색으로만 구분.
   const hi = highlight ? ' hi' : '';
-  return `<div class="row${hi}"><div class="rl">${label}</div><div class="rd">${detail||''}</div></div>`;
+  return `<div class="row${hi}"><div class="rl">${label}</div><div class="rd">${nb(detail)}</div></div>`;
 }
 function simpleRow(label, detail) {
-  return `<div class="row"><div class="rl">${label}</div><div class="rd">${detail||''}</div></div>`;
+  return `<div class="row"><div class="rl">${label}</div><div class="rd">${nb(detail)}</div></div>`;
 }
 function tagHtml(tag) {
   const map = {
@@ -900,10 +928,10 @@ function render(d) {
   // ── 예배부 그리드 ──
   safe(() => {
     setHTML('worship-grid', `
-    <div class="w-card" onclick="goOrder('p12-rows')"><div class="w-card-t">1·2부</div><div class="w-card-v">7:30 / 9:00</div><div class="w-card-s">${p12.conductor||''}</div></div>
-    <div class="w-card" onclick="goOrder('p3-rows')"><div class="w-card-t">3부 예배</div><div class="w-card-v gold">오전 11:00</div><div class="w-card-s">${p3.conductor||''}</div></div>
-    <div class="w-card" onclick="goOrder('p4-rows')"><div class="w-card-t">4부 청년부</div><div class="w-card-v">오후 1:00</div><div class="w-card-s">${p4.conductor||''}</div></div>
-    <div class="w-card" onclick="goOrder('pm-rows')"><div class="w-card-t">오후 예배</div><div class="w-card-v">오후 4:00</div><div class="w-card-s">${pm.conductor||''}</div></div>
+    <div class="w-card" onclick="goOrder('p12-rows')"><div class="w-card-t">1·2부</div><div class="w-card-v">7:30 / 9:00</div><div class="w-card-s">${nb(p12.conductor)}</div></div>
+    <div class="w-card" onclick="goOrder('p3-rows')"><div class="w-card-t">3부 예배</div><div class="w-card-v gold">오전 11:00</div><div class="w-card-s">${nb(p3.conductor)}</div></div>
+    <div class="w-card" onclick="goOrder('p4-rows')"><div class="w-card-t">4부 청년부</div><div class="w-card-v">오후 1:00</div><div class="w-card-s">${nb(p4.conductor)}</div></div>
+    <div class="w-card" onclick="goOrder('pm-rows')"><div class="w-card-t">오후 예배</div><div class="w-card-v">오후 4:00</div><div class="w-card-s">${nb(pm.conductor)}</div></div>
     `);
   });
 
@@ -914,7 +942,7 @@ function render(d) {
     const refTxt = p3.scripture || '';
     const refUrl = bibleUrl(refTxt);
     setHTML('sermon-ref', refUrl ? `<a href="${refUrl}" target="_blank" rel="noopener">${refTxt}</a>` : refTxt);
-    setText('sermon-pastor', p3.preacher || '');  // 자동화가 '여충호 담임목사' 형태로 넘겨줌
+    setText('sermon-pastor', nb(p3.preacher));  // 자동화가 '여충호 담임목사' 형태로 넘겨줌
   });
 
   // ── 1·2부 순서 ──
