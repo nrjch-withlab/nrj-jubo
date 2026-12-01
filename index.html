@@ -91,6 +91,10 @@ body {
   min-height: 100vh;
 }
 
+/* ── 상단 배너 이미지 (헤더 위) ── */
+.hero { background:var(--navy); padding-top:env(safe-area-inset-top, 0px); line-height:0; }
+.hero img { display:block; width:100%; height:auto; }
+
 /* ── HEADER ── */
 .header {
   background: linear-gradient(155deg, var(--navy) 0%, var(--navy2) 100%);
@@ -415,6 +419,7 @@ a.b-day:active { opacity:0.65; }
 <div id="app" style="display:none">
 
   <!-- HEADER -->
+  <div class="hero"><img src="banner.jpg" alt="노량진교회 전경과 예배 모습" width="960" height="259"></div>
   <div class="header">
     <div class="hd-top">
       <div>
